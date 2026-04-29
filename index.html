@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกการสอนในชั้นเรียน</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@100;300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Sarabun', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .date-display {
+            text-align: center;
+            font-size: 16px;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-submit:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+            flex: 1;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-export {
+            background: #4caf50;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-export:hover {
+            background: #45a049;
+        }
+
+        .success-message {
+            display: none;
+            background: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-buttons a {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-buttons a:hover {
+            background: #5568d3;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+
+            .button-group {
+                display: none;
+            }
+
+            .nav-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-buttons">
+            <a href="index.html">📝 บันทึกการสอน</a>
+            <a href="export.html">📊 ดูข้อมูล &amp; ส่งออก</a>
+        </div>
+
+        <div class="header">
+            <h1>📚 บันทึกการสอนในชั้นเรียน</h1>
+            <p>Class Log Record</p>
+        </div>
+
+        <div class="date-display" id="dateDisplay"></div>
+
+        <div class="success-message" id="successMessage">
+            ✓ บันทึกการสอนของคุณได้รับการบันทึกแล้ว
+        </div>
+
+        <form id="classLogForm">
+            <div class="input-row">
+                <div class="form-group">
+                    <label for="date">วันที่ *</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="period">คาบที่ *</label>
+                    <select id="period" name="period" required>
+                        <option value="">-- เลือกคาบที่ --</option>
+                        <option value="1">คาบที่ 1</option>
+                        <option value="2">คาบที่ 2</option>
+                        <option value="3">คาบที่ 3</option>
+                        <option value="4">คาบที่ 4</option>
+                        <option value="5">คาบที่ 5</option>
+                        <option value="6">คาบที่ 6</option>
+                        <option value="7">คาบที่ 7</option>
+                        <option value="8">คาบที่ 8</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div class="form-group">
+                    <label for="subject">วิชา *</label>
+                    <input type="text" id="subject" name="subject" placeholder="เช่น คณิตศาสตร์" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="teacher">ครูผู้สอน *</label>
+                    <input type="text" id="teacher" name="teacher" placeholder="ชื่อครูผู้สอน" required>
+                </div>
+            </div>
+
+            <div class="form-group input-row full">
+                <label for="content">เนื้อหาที่สอน *</label>
+                <textarea id="content" name="content" placeholder="บรรยายเนื้อหาที่สอนในคาบนี้" required></textarea>
+            </div>
+
+            <div class="form-group input-row full">
+                <label for="classwork">งานที่ทำในห้องเรียน</label>
+                <textarea id="classwork" name="classwork" placeholder="บรรยายกิจกรรมหรืองานที่ทำในห้องเรียน"></textarea>
+            </div>
+
+            <div class="form-group input-row full">
+                <label for="homework">การบ้าน</label>
+                <textarea id="homework" name="homework" placeholder="บรรยายการบ้านหรือปรับปรุงงาน"></textarea>
+            </div>
+
+            <div class="form-group input-row full">
+                <label for="remarks">หมายเหตุ</label>
+                <textarea id="remarks" name="remarks" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"></textarea>
+            </div>
+
+            <div class="form-group input-row full">
+                <label for="signature">ลงชื่อครูผู้สอน *</label>
+                <input type="text" id="signature" name="signature" placeholder="กรุณาพิมพ์ชื่อหรือเลขประจำตัว" required>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit">💾 บันทึกข้อมูล</button>
+                <button type="reset" class="btn-reset">🔄 ล้างข้อมูล</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Set today's date as default
+        function setTodayDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const date = String(today.getDate()).padStart(2, '0');
+            const dateString = `${year}-${month}-${date}`;
+            document.getElementById('date').value = dateString;
+            displayDate();
+        }
+
+        // Display date in Thai format
+        function displayDate() {
+            const dateInput = document.getElementById('date').value;
+            if (dateInput) {
+                const [year, month, day] = dateInput.split('-');
+                const monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                                  'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+                const thaiYear = parseInt(year) + 543;
+                const thaiDate = `${day} ${monthNames[parseInt(month) - 1]} ${thaiYear}`;
+                document.getElementById('dateDisplay').textContent = `📅 วันที่: ${thaiDate}`;
+            }
+        }
+
+        document.getElementById('date').addEventListener('change', displayDate);
+        setTodayDate();
+
+        // Form submission
+        document.getElementById('classLogForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = {
+                date: document.getElementById('date').value,
+                period: document.getElementById('period').value,
+                subject: document.getElementById('subject').value,
+                teacher: document.getElementById('teacher').value,
+                content: document.getElementById('content').value,
+                classwork: document.getElementById('classwork').value,
+                homework: document.getElementById('homework').value,
+                remarks: document.getElementById('remarks').value,
+                signature: document.getElementById('signature').value,
+                timestamp: new Date().toISOString()
+            };
+
+            // Save to localStorage
+            let records = JSON.parse(localStorage.getItem('classLogs')) || [];
+            records.push(formData);
+            localStorage.setItem('classLogs', JSON.stringify(records));
+
+            // Show success message
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+
+            // Reset form
+            document.getElementById('classLogForm').reset();
+            setTodayDate();
+        });
+    </script>
+</body>
+</html>
