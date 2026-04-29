@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ดูข้อมูล &amp; ส่งออก</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@100;300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            font-family: 'Sarabun', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-buttons a {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-buttons a:hover {
+            background: #5568d3;
+        }
+
+        .filter-section {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 15px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-filter {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-filter:hover {
+            background: #5568d3;
+        }
+
+        .btn-export {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #45a049;
+        }
+
+        .btn-screenshot {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-screenshot:hover {
+            background: #e68900;
+        }
+
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+
+        .records-count {
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 16px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        .print-area {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .filter-section,
+            .nav-buttons,
+            .button-group {
+                display: none;
+            }
+
+            .records-count {
+                margin-bottom: 20px;
+            }
+
+            table {
+                page-break-inside: avoid;
+            }
+
+            tr {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-buttons">
+            <a href="index.html">📝 บันทึกการสอน</a>
+            <a href="export.html">📊 ดูข้อมูล &amp; ส่งออก</a>
+        </div>
+
+        <div class="header">
+            <h1>📊 ดูข้อมูล &amp; ส่งออก</h1>
+            <p>View and Export Class Logs</p>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="filterDate">กรองตามวันที่</label>
+                <input type="date" id="filterDate">
+            </div>
+
+            <div class="filter-group">
+                <label for="filterTeacher">กรองตามครู</label>
+                <input type="text" id="filterTeacher" placeholder="ชื่อครูผู้สอน">
+            </div>
+
+            <div class="filter-group">
+                <label for="filterSubject">กรองตามวิชา</label>
+                <input type="text" id="filterSubject" placeholder="ชื่อวิชา">
+            </div>
+
+            <div class="button-group">
+                <button class="btn-filter" onclick="filterRecords()">🔍 ค้นหา</button>
+                <button class="btn-reset" onclick="resetFilters()">🔄 รีเซ็ต</button>
+            </div>
+        </div>
+
+        <div class="records-count" id="recordsCount"></div>
+
+        <div class="button-group" style="margin-bottom: 20px; justify-content: center;">
+            <button class="btn-export" onclick="exportPDF()">📄 ส่งออก PDF</button>
+            <button class="btn-screenshot" onclick="exportImage()">🖼️ ส่งออกเป็นรูปภาพ</button>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="recordsTable">
+                <thead>
+                    <tr>
+                        <th>วันที่</th>
+                        <th>คาบที่</th>
+                        <th>วิชา</th>
+                        <th>ครูผู้สอน</th>
+                        <th>เนื้อหาที่สอน</th>
+                        <th>งานที่ทำในห้องเรียน</th>
+                        <th>การบ้าน</th>
+                        <th>หมายเหตุ</th>
+                        <th>ลงชื่อครู</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody">
+                    <tr class="empty-message">
+                        <td colspan="9">ยังไม่มีข้อมูล</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="print-area" id="printArea"></div>
+    </div>
+
+    <script>
+        // Load and display records
+        function displayRecords(records = null) {
+            const tbody = document.getElementById('recordsBody');
+            const allRecords = JSON.parse(localStorage.getItem('classLogs')) || [];
+            const displayRecords = records || allRecords;
+
+            if (displayRecords.length === 0) {
+                tbody.innerHTML = '<tr class="empty-message"><td colspan="9">ยังไม่มีข้อมูล</td></tr>';
+                document.getElementById('recordsCount').textContent = 'จำนวนบันทึก: 0 รายการ';
+                return;
+            }
+
+            tbody.innerHTML = displayRecords.map(record => {
+                const date = formatThaiDate(record.date);
+                return `
+                    <tr>
+                        <td>${date}</td>
+                        <td>${record.period}</td>
+                        <td>${record.subject}</td>
+                        <td>${record.teacher}</td>
+                        <td>${record.content}</td>
+                        <td>${record.classwork || '-'}</td>
+                        <td>${record.homework || '-'}</td>
+                        <td>${record.remarks || '-'}</td>
+                        <td>${record.signature}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('recordsCount').textContent = `จำนวนบันทึก: ${displayRecords.length} รายการ`;
+        }
+
+        // Format date to Thai format
+        function formatThaiDate(dateString) {
+            const [year, month, day] = dateString.split('-');
+            const monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                              'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+            const thaiYear = parseInt(year) + 543;
+            return `${day} ${monthNames[parseInt(month) - 1]} ${thaiYear}`;
+        }
+
+        // Filter records
+        function filterRecords() {
+            const date = document.getElementById('filterDate').value;
+            const teacher = document.getElementById('filterTeacher').value.toLowerCase();
+            const subject = document.getElementById('filterSubject').value.toLowerCase();
+
+            const allRecords = JSON.parse(localStorage.getItem('classLogs')) || [];
+            const filtered = allRecords.filter(record => {
+                return (!date || record.date === date) &&
+                       (!teacher || record.teacher.toLowerCase().includes(teacher)) &&
+                       (!subject || record.subject.toLowerCase().includes(subject));
+            });
+
+            displayRecords(filtered);
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('filterDate').value = '';
+            document.getElementById('filterTeacher').value = '';
+            document.getElementById('filterSubject').value = '';
+            displayRecords();
+        }
+
+        // Export to PDF
+        function exportPDF() {
+            const element = document.getElementById('recordsTable');
+            const opt = {
+                margin: 10,
+                filename: `classlog_${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { orientation: 'landscape', unit: 'mm', format: 'a4' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // Export as image
+        async function exportImage() {
+            const element = document.getElementById('recordsTable');
+            const canvas = await html2canvas(element, { useCORS: true, scale: 2 });
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = `classlog_${new Date().toISOString().split('T')[0]}.png`;
+            link.click();
+        }
+
+        // Load records on page load
+        displayRecords();
+    </script>
+</body>
+</html>
